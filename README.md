@@ -71,7 +71,16 @@ cd pink-share
 ./gradlew :app:lintDebug         # Android Lint
 ```
 
-> release 构建默认没有配置签名。要分发正式包，请在 `app/build.gradle.kts` 里加签名配置（密钥不要提交到仓库），或用 `apksigner` 手动签名。
+> release 构建的签名从仓库根目录的 `keystore.properties` 读取（该文件已被 `.gitignore` 忽略，密钥文件本身请放在仓库外）：
+>
+> ```properties
+> storeFile=/path/to/pinkshare-release.jks
+> storePassword=你的密码
+> keyAlias=pinkshare
+> keyPassword=你的密码
+> ```
+>
+> 没有这个文件时 `assembleRelease` 照样能构建，只是产物是未签名的 `app-release-unsigned.apk`。
 
 ## 实现要点
 

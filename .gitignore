@@ -25,6 +25,7 @@ release/
 *.hprof
 
 # 签名密钥：永远不要提交
+keystore.properties
 *.jks
 *.keystore
 *.p12
