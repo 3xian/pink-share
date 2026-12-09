@@ -1,5 +1,7 @@
 package com.pinkshare.ui.components
 
+import android.os.Build
+import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -42,6 +44,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -83,6 +86,7 @@ fun HeroSwitch(
     }
 
     val interaction = remember { MutableInteractionSource() }
+    val view = LocalView.current
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (pressed) 0.95f else 1f,
@@ -180,7 +184,10 @@ fun HeroSwitch(
                     indication = null,
                     enabled = enabled,
                     role = Role.Switch,
-                    onClick = { onCheckedChange(!checked) }
+                    onClick = {
+                        view.performHapticFeedback(toggleFeedback(!checked))
+                        onCheckedChange(!checked)
+                    }
                 )
         ) {
             Canvas(Modifier.fillMaxSize()) {
@@ -264,6 +271,13 @@ fun HeroSwitch(
         }
     }
 }
+
+private fun toggleFeedback(turningOn: Boolean): Int =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (turningOn) HapticFeedbackConstants.TOGGLE_ON else HapticFeedbackConstants.TOGGLE_OFF
+    } else {
+        HapticFeedbackConstants.KEYBOARD_TAP
+    }
 
 private fun sinF(value: Float): Float = sin(value.toDouble()).toFloat()
 
