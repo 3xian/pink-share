@@ -55,6 +55,7 @@ class ShareController(context: Context) {
     private val opener = AndroidPayloadOpener(resolver)
     private val sizer = AndroidPayloadSizer(resolver)
     private val assets = AssetProvider(app)
+    private val cellularInterfaces = CellularInterfaces(app)
     private val uploadDir = File(app.filesDir, "inbox")
 
     val repository = ShareRepository(JsonRegistryStore(File(app.filesDir, "registry.json")))
@@ -228,7 +229,8 @@ class ShareController(context: Context) {
     }
 
     private fun urlsFor(port: Int): List<LanUrl> =
-        LanAddresses.collect().map { LanUrl(it.interfaceName, it.host, "http://${it.host}:$port") }
+        LanAddresses.collect(cellularInterfaces.names())
+            .map { LanUrl(it.interfaceName, it.host, "http://${it.host}:$port") }
 
     private fun startService() {
         runCatching {

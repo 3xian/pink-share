@@ -2,6 +2,8 @@ package com.pinkshare.data
 
 import android.content.ContentResolver
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.provider.OpenableColumns
 import com.pinkshare.core.PayloadOpener
@@ -69,6 +71,19 @@ class AssetProvider(private val context: Context) : StaticAssets {
     override fun read(path: String): ByteArray? = runCatching {
         context.assets.open("web/$path").use { it.readBytes() }
     }.getOrNull()
+}
+
+class CellularInterfaces(private val context: Context) {
+
+    @Suppress("DEPRECATION")
+    fun names(): Set<String> = runCatching {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return emptySet()
+        manager.allNetworks.mapNotNull { network ->
+            val caps = manager.getNetworkCapabilities(network) ?: return@mapNotNull null
+            if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return@mapNotNull null
+            manager.getLinkProperties(network)?.interfaceName
+        }.toSet()
+    }.getOrDefault(emptySet())
 }
 
 data class LocalFileMeta(val name: String, val size: Long, val mime: String)
