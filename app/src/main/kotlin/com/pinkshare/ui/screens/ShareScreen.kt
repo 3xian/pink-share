@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -206,7 +207,7 @@ private fun ShareCard(
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(30.dp),
-        contentPadding = PaddingValues(start = 18.dp, end = 12.dp, top = 10.dp, bottom = 14.dp),
+        contentPadding = PaddingValues(18.dp, 10.dp, 18.dp, 14.dp),
         shadowColor = glow
     ) {
         Column {
@@ -257,6 +258,8 @@ private fun ShareCard(
                     }
                 }
                 HeroSwitch(
+                    // 光环只是动画留白，右移同样的宽度，让轨道右边距与地址栏的 18dp 对齐。
+                    modifier = Modifier.offset(x = 14.dp),
                     checked = running || status == StatusKind.STARTING,
                     onCheckedChange = onToggle,
                     enabled = status != StatusKind.STARTING,

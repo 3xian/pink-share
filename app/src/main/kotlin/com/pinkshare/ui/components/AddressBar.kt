@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,9 +50,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pinkshare.data.LanUrl
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -99,9 +104,8 @@ fun AddressBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             CopyButton(url = primary.url, onCopy = onCopy)
-            TypewriterText(
-                text = primary.url,
-                style = MaterialTheme.typography.titleMedium,
+            AddressText(
+                url = primary.url,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .weight(1f)
@@ -119,7 +123,7 @@ fun AddressBar(
             ) {
                 urls.drop(1).forEach { extra ->
                     Pill(
-                        text = extra.url,
+                        text = displayOf(extra.url),
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.clickable { onCopy(extra.url) }
                     )
@@ -202,6 +206,41 @@ private fun CircleAction(icon: ImageVector, label: String, onClick: () -> Unit) 
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(19.dp)
         )
+    }
+}
+
+/** 地址栏里只展示 host:port，复制、二维码、分享出去的仍是完整链接。 */
+private fun displayOf(url: String): String = url.removePrefix("http://")
+
+@Composable
+private fun AddressText(url: String, color: Color, modifier: Modifier = Modifier) {
+    val text = displayOf(url)
+    BoxWithConstraints(modifier) {
+        val base = MaterialTheme.typography.titleMedium
+        val style = fittedStyle(text, base, maxWidth - 6.dp)
+        TypewriterText(
+            text = text,
+            style = style,
+            color = color,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+/** 空间不够时按比例缩小字号，缩到下限后再交给省略号。 */
+@Composable
+private fun fittedStyle(text: String, base: TextStyle, maxWidth: Dp): TextStyle {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(text, base, maxWidth) {
+        val available = with(density) { maxWidth.roundToPx() }
+        val needed = measurer.measure(text, base, softWrap = false, maxLines = 1).size.width
+        if (needed <= available || needed == 0 || !base.fontSize.isSp) {
+            base
+        } else {
+            val scaled = base.fontSize.value * available.toFloat() / needed
+            base.copy(fontSize = scaled.coerceAtLeast(11f).sp)
+        }
     }
 }
 
