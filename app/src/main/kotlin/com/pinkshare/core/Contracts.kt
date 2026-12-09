@@ -14,33 +14,3 @@ fun interface PayloadSizer {
 fun interface StaticAssets {
     fun read(path: String): ByteArray?
 }
-
-fun interface EventSink {
-    fun onEvent(event: ServerEvent)
-}
-
-sealed interface ServerEvent {
-    val at: Long
-    val client: String
-
-    data class Downloaded(
-        val fileId: String,
-        val fileName: String,
-        val size: Long,
-        override val client: String,
-        override val at: Long
-    ) : ServerEvent
-
-    data class Uploaded(
-        val fileId: String,
-        val fileName: String,
-        val size: Long,
-        override val client: String,
-        override val at: Long
-    ) : ServerEvent
-
-    data class Visitor(
-        override val client: String,
-        override val at: Long
-    ) : ServerEvent
-}

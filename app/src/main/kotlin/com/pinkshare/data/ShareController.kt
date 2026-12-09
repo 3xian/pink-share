@@ -4,8 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.ContextCompat
-import com.pinkshare.core.EventSink
-import com.pinkshare.core.ServerEvent
 import com.pinkshare.core.ShareRepository
 import com.pinkshare.model.Origin
 import com.pinkshare.model.SharedFile
@@ -14,7 +12,6 @@ import com.pinkshare.server.HttpServer
 import com.pinkshare.server.ServerSettings
 import com.pinkshare.service.ShareService
 import com.pinkshare.util.Ids
-import com.pinkshare.util.asHumanSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,16 +45,6 @@ data class ShareState(
     val primaryUrl: LanUrl? get() = urls.firstOrNull()
 }
 
-enum class ActivityKind { DOWNLOAD, UPLOAD, VISITOR, ADDED, REMOVED, SERVER }
-
-data class ActivityItem(
-    val id: Long,
-    val kind: ActivityKind,
-    val title: String,
-    val subtitle: String,
-    val at: Long
-)
-
 class ShareController(context: Context) {
 
     private val app = context.applicationContext
@@ -81,33 +68,12 @@ class ShareController(context: Context) {
     private val _settings = MutableStateFlow(settingsStore.current())
     val settings: StateFlow<Settings> = _settings.asStateFlow()
 
-    private val _activities = MutableStateFlow<List<ActivityItem>>(emptyList())
-    val activities: StateFlow<List<ActivityItem>> = _activities.asStateFlow()
-
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     @Volatile
     private var server: HttpServer? = null
     private var pollJob: Job? = null
-    private var activitySeq = 0L
-
-    private val eventSink = EventSink { event ->
-        val item = when (event) {
-            is ServerEvent.Downloaded -> ActivityItem(
-                nextId(), ActivityKind.DOWNLOAD, event.fileName,
-                "${event.client} 下载了 ${event.size.asHumanSize()}", event.at
-            )
-            is ServerEvent.Uploaded -> ActivityItem(
-                nextId(), ActivityKind.UPLOAD, event.fileName,
-                "${event.client} 上传了 ${event.size.asHumanSize()}", event.at
-            )
-            is ServerEvent.Visitor -> ActivityItem(
-                nextId(), ActivityKind.VISITOR, "新访客接入", "来自 ${event.client}", event.at
-            )
-        }
-        pushActivity(item)
-    }
 
     init {
         repository.addListener { _files.value = repository.list() }
@@ -133,17 +99,13 @@ class ShareController(context: Context) {
                     settings = ServerSettings(
                         deviceName = settings.deviceName,
                         allowUpload = settings.allowUpload
-                    ),
-                    events = eventSink
+                    )
                 )
                 val port = created.start(settings.port)
                 server = created
                 _state.update {
                     it.copy(running = true, starting = false, port = port, urls = urlsFor(port), stats = created.stats())
                 }
-                pushActivity(
-                    ActivityItem(nextId(), ActivityKind.SERVER, "分享已开启", "端口 $port", System.currentTimeMillis())
-                )
                 startPolling()
             } catch (e: Exception) {
                 _state.update { it.copy(starting = false, error = e.message ?: "启动失败") }
@@ -159,9 +121,6 @@ class ShareController(context: Context) {
         server = null
         _state.value = ShareState()
         stopService()
-        pushActivity(
-            ActivityItem(nextId(), ActivityKind.SERVER, "分享已关闭", "局域网地址已停止服务", System.currentTimeMillis())
-        )
     }
 
     fun addUris(uris: List<Uri>) {
@@ -190,14 +149,6 @@ class ShareController(context: Context) {
                     added++
                 }
             }
-            if (added > 0) {
-                pushActivity(
-                    ActivityItem(
-                        nextId(), ActivityKind.ADDED, "添加了 $added 个文件",
-                        "来自本机文件选择", System.currentTimeMillis()
-                    )
-                )
-            }
             _messages.tryEmit(if (added > 0) "已添加 $added 个文件" else "没有可添加的新文件")
         }
     }
@@ -215,9 +166,6 @@ class ShareController(context: Context) {
                 }
             }
         }
-        pushActivity(
-            ActivityItem(nextId(), ActivityKind.REMOVED, removed.name, "已从分享列表移除", System.currentTimeMillis())
-        )
     }
 
     fun clear() {
@@ -237,9 +185,6 @@ class ShareController(context: Context) {
                 }
             }
         }
-        pushActivity(
-            ActivityItem(nextId(), ActivityKind.REMOVED, "清空分享列表", "共移除 ${all.size} 个文件", System.currentTimeMillis())
-        )
         _messages.tryEmit("已清空 ${all.size} 个文件")
     }
 
@@ -335,15 +280,4 @@ class ShareController(context: Context) {
             }
         }
     }
-
-    private fun pushActivity(item: ActivityItem) {
-        _activities.update { current ->
-            val next = ArrayList<ActivityItem>(current.size + 1)
-            next.add(item)
-            next.addAll(current)
-            if (next.size > 200) next.subList(0, 200) else next
-        }
-    }
-
-    private fun nextId(): Long = ++activitySeq
 }

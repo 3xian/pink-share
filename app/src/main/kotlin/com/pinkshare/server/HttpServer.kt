@@ -1,10 +1,8 @@
 package com.pinkshare.server
 
-import com.pinkshare.core.EventSink
 import com.pinkshare.core.FileRegistry
 import com.pinkshare.core.PayloadOpener
 import com.pinkshare.core.PayloadSizer
-import com.pinkshare.core.ServerEvent
 import com.pinkshare.core.StaticAssets
 import com.pinkshare.model.Origin
 import com.pinkshare.model.SharedFile
@@ -81,7 +79,6 @@ class HttpServer(
     private val assets: StaticAssets,
     private val uploadDir: File,
     private val settings: ServerSettings,
-    private val events: EventSink,
     private val json: Json = Json { encodeDefaults = true }
 ) {
 
@@ -198,7 +195,7 @@ class HttpServer(
                 requests.incrementAndGet()
                 touchVisitor(client)
                 val keepAlive = try {
-                    route(request, input, out, client)
+                    route(request, input, out)
                 } catch (e: HttpException) {
                     runCatching { sendError(out, e.status, e.message ?: "error") }
                     false
@@ -216,14 +213,14 @@ class HttpServer(
         }
     }
 
-    private fun route(request: Request, input: InputStream, out: OutputStream, client: String): Boolean {
+    private fun route(request: Request, input: InputStream, out: OutputStream): Boolean {
         val path = request.path
         return when {
             path == "/" || path == "/index.html" -> serveStatic(request, out, "index.html")
             path.startsWith("/assets/") -> serveStatic(request, out, path.removePrefix("/assets/"))
             path == "/api/state" -> serveState(request, out)
-            path == "/upload" -> handleUpload(request, input, out, client)
-            path.startsWith("/d/") -> serveDownload(request, out, path.removePrefix("/d/"), client)
+            path == "/upload" -> handleUpload(request, input, out)
+            path.startsWith("/d/") -> serveDownload(request, out, path.removePrefix("/d/"))
             else -> {
                 sendError(out, 404, "not found")
                 !request.hasBody
@@ -301,7 +298,7 @@ class HttpServer(
         return keepAlive
     }
 
-    private fun serveDownload(request: Request, out: OutputStream, id: String, client: String): Boolean {
+    private fun serveDownload(request: Request, out: OutputStream, id: String): Boolean {
         if (request.method != "GET" && request.method != "HEAD") {
             sendError(out, 405, "method not allowed")
             return false
@@ -363,13 +360,12 @@ class HttpServer(
             bytesSent.addAndGet(sent)
             if (range == null && sent == length) {
                 registry.recordDownload(file.id)
-                events.onEvent(ServerEvent.Downloaded(file.id, file.name, file.size, client, System.currentTimeMillis()))
             }
             return keepAlive
         }
     }
 
-    private fun handleUpload(request: Request, input: InputStream, out: OutputStream, client: String): Boolean {
+    private fun handleUpload(request: Request, input: InputStream, out: OutputStream): Boolean {
         if (request.method != "POST") {
             sendError(out, 405, "method not allowed")
             return false
@@ -455,7 +451,6 @@ class HttpServer(
                         )
                     )
                     uploaded += UploadedDto(id, safeName, size)
-                    events.onEvent(ServerEvent.Uploaded(id, safeName, size, client, System.currentTimeMillis()))
                 } catch (e: IOException) {
                     temp.delete()
                     errors += "$safeName 上传失败"
@@ -491,9 +486,7 @@ class HttpServer(
 
     private fun touchVisitor(client: String) {
         val now = System.currentTimeMillis()
-        if (visitors.put(client, now) == null) {
-            events.onEvent(ServerEvent.Visitor(client, now))
-        }
+        visitors[client] = now
         if (visitors.size > 256) {
             visitors.entries.removeIf { now - it.value > VISITOR_PRUNE_MS }
         }

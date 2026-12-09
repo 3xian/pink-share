@@ -1,9 +1,7 @@
 package com.pinkshare
 
-import com.pinkshare.core.EventSink
 import com.pinkshare.core.PayloadOpener
 import com.pinkshare.core.PayloadSizer
-import com.pinkshare.core.ServerEvent
 import com.pinkshare.core.ShareRepository
 import com.pinkshare.core.StaticAssets
 import com.pinkshare.model.Origin
@@ -12,7 +10,6 @@ import com.pinkshare.server.HttpServer
 import com.pinkshare.server.ServerSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -32,7 +29,6 @@ class HttpServerTest {
     private lateinit var repository: ShareRepository
     private lateinit var server: HttpServer
     private lateinit var source: File
-    private val events = ArrayList<ServerEvent>()
     private var port = 0
 
     @Before
@@ -51,8 +47,7 @@ class HttpServerTest {
                 if (path == "index.html") "<html>pinkshare</html>".toByteArray() else null
             },
             uploadDir = uploadDir,
-            settings = ServerSettings(deviceName = "Test", allowUpload = true),
-            events = EventSink { events.add(it) }
+            settings = ServerSettings(deviceName = "Test", allowUpload = true)
         )
         port = server.start(19080)
     }
@@ -108,7 +103,6 @@ class HttpServerTest {
         assertEquals(source.length(), bytes.size.toLong())
         assertTrue(bytes.contentEquals(source.readBytes()))
         assertEquals(1, repository.find(file.id)?.downloads)
-        assertTrue(events.any { it is ServerEvent.Downloaded })
         server.stop()
     }
 
@@ -185,7 +179,6 @@ class HttpServerTest {
         assertEquals(200, download.responseCode)
         assertTrue(download.getHeaderField("Content-Disposition").contains("filename*=UTF-8''"))
         assertEquals("0123456789", String(readAll(download), StandardCharsets.UTF_8))
-        assertTrue(events.any { it is ServerEvent.Uploaded })
         server.stop()
     }
 
@@ -245,8 +238,7 @@ class HttpServerTest {
             sizer = PayloadSizer { -1L },
             assets = StaticAssets { path -> File(webRoot, path).takeIf { it.isFile }?.readBytes() },
             uploadDir = uploadDir,
-            settings = ServerSettings(deviceName = "Test", allowUpload = true),
-            events = EventSink { }
+            settings = ServerSettings(deviceName = "Test", allowUpload = true)
         )
         val assetsPort = assetsServer.start(19290)
         try {
@@ -280,7 +272,6 @@ class HttpServerTest {
         val stats = server.stats()
         assertTrue(stats.activeVisitors >= 1)
         assertTrue(stats.totalRequests >= 1)
-        assertNotNull(events.firstOrNull { it is ServerEvent.Visitor })
         server.stop()
         assertFalse(server.isRunning)
     }
