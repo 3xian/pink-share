@@ -4,6 +4,7 @@
   <p><b>一个开关，把手机变成内网文件站。</b></p>
   <p>同一局域网内的任何人，用浏览器打开手机显示的地址就能下载文件，也能直接上传——<br />不用注册、不用审核、不用装任何东西。</p>
   <p>
+    <a href="https://github.com/3xian/pink-share/actions/workflows/ci.yml"><img src="https://github.com/3xian/pink-share/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
     <img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
     <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
