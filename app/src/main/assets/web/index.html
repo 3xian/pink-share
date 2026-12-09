@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3fb">
+<title>PinkShare · 局域网分享</title>
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="blob b4"></span>
+  <span class="grain"></span>
+</div>
+
+<header class="top reveal" style="--d:0ms">
+  <div class="brand">
+    <div class="logo-tile"><img src="/assets/logo.png" alt="PinkShare" class="logo"></div>
+    <div class="brand-text">
+      <h1>PinkShare</h1>
+      <p id="deviceName">正在连接…</p>
+    </div>
+  </div>
+  <div class="me" id="meChip" title="点击修改昵称">
+    <span class="dot"></span>
+    <span id="meName">访客</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero reveal" style="--d:80ms">
+    <div class="stats">
+      <span class="live"><i></i>实时</span>
+      <div class="stat">
+        <span class="stat-value" id="statFiles">0</span>
+        <span class="stat-label">个文件</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="statSize">0 B</span>
+        <span class="stat-label">总大小</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="statVisitors">0</span>
+        <span class="stat-label">人在线</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="upload reveal" id="uploadSection" style="--d:160ms">
+    <label class="dropzone" id="dropzone">
+      <input type="file" id="fileInput" multiple hidden>
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0-4.2 4.2M12 5l4.2 4.2M5 18.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="drop-text">
+        <strong>点击选择文件，或拖到这里</strong>
+        <span>上传后立即出现在下方列表，无需审核，全网可下载</span>
+      </div>
+    </label>
+    <div class="queue" id="queue"></div>
+  </section>
+
+  <section class="toolbar reveal" style="--d:240ms">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="搜索文件名" autocomplete="off">
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="grid" id="grid"></section>
+  <section class="empty" id="empty" hidden>
+    <img src="/assets/logo.png" alt="" class="empty-logo">
+    <h2>还没有文件</h2>
+    <p>在上面上传第一个文件吧，同一局域网的任何人都可以直接下载。</p>
+  </section>
+  <section class="skeleton" id="skeleton">
+    <div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>PinkShare · 局域网直连，无需审核</span>
+  <span class="pulse"><i id="pulseDot"></i>实时同步</span>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <img id="lightboxImg" alt="">
+  <div class="lightbox-bar">
+    <span id="lightboxName"></span>
+    <a id="lightboxDownload" class="btn primary" download><span class="btn-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5M5 20h14"/></svg></span>下载</a>
+    <button class="btn ghost" id="lightboxClose">关闭</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script src="/assets/app.js"></script>
+</body>
+</html>
