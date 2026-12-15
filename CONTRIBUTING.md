@@ -1,31 +1,31 @@
-# 贡献指南
+# Contributing to PinkShare
 
-感谢愿意为 PinkShare 花时间。
+Thanks for taking the time to help out.
 
-## 提 Issue
+## Opening an Issue
 
-请尽量带上这三样，能省掉一轮来回：
+Please include these three things — it saves a round of back-and-forth:
 
-- 手机型号与系统版本
-- 复现步骤（做了什么 → 期望什么 → 实际什么）
-- 分享时的网络环境（Wi‑Fi / 热点 / 路由器是否开了 AP 隔离）
+- Phone model and OS version
+- Steps to reproduce (what you did → what you expected → what actually happened)
+- Your network setup while sharing (Wi-Fi / hotspot / whether AP isolation is enabled on the router)
 
-## 提 PR
+## Submitting a PR
 
-1. Fork 后从 `main` 开分支，改动尽量小而完整。
-2. 提交前本地跑一遍：
+1. Fork the repo and branch off `main`. Keep changes small and self-contained.
+2. Before submitting, run these locally:
 
    ```bash
-   ./gradlew test            # 服务端单元测试
+   ./gradlew test            # Server unit tests
    ./gradlew :app:lintDebug  # Android Lint
    ./gradlew :app:assembleDebug
    ```
 
-3. PR 描述里说明改动动机和验证方式；如果改了界面，附上截图。
+3. Explain the motivation and how you tested it in the PR description; include screenshots if you changed the UI.
 
-## 代码约定
+## Code Conventions
 
-- Kotlin 官方风格，4 空格缩进。
-- 注释只写「反常识或隐晦」的逻辑，其余靠命名和结构说明。
-- 服务端（`server/`）不要引入 Android 依赖，保证能在 JVM 上单测。
-- 网页端（`assets/web/`）不要引入外链资源，内网断网也要能正常显示。
+- Official Kotlin style, 4-space indentation.
+- Only comment on counterintuitive or non-obvious logic; let naming and structure explain the rest.
+- Don't add Android dependencies to `server/` — it needs to stay unit-testable on the JVM.
+- Don't add external resources to the web UI (`assets/web/`) — it has to work on an offline LAN.

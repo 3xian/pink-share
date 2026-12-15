@@ -1,8 +1,8 @@
 <div align="center">
   <img src="docs/icon.png" width="96" alt="PinkShare" />
   <h1>PinkShare</h1>
-  <p><b>一个开关，把手机变成内网文件站。</b></p>
-  <p>同一局域网内的任何人，用浏览器打开手机显示的地址就能下载文件，也能直接上传——<br />不用注册、不用审核、不用装任何东西。</p>
+  <p><b>One switch, and your phone becomes a local file server.</b></p>
+  <p>Anyone on the same Wi-Fi can open the address shown on your phone to download files — or upload their own.<br />No sign-up, no approval, nothing to install.</p>
   <p>
     <a href="https://github.com/3xian/pink-share/actions/workflows/ci.yml"><img src="https://github.com/3xian/pink-share/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
@@ -12,112 +12,112 @@
   </p>
 </div>
 
-## 截图
+## Screenshots
 
-| 关闭 | 开启 | 扫码 | 设置 |
+| Off | On | QR code | Settings |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/app-off.png" width="190" alt="关闭态" /> | <img src="docs/screenshots/app-on.png" width="190" alt="开启态" /> | <img src="docs/screenshots/app-qr.png" width="190" alt="二维码" /> | <img src="docs/screenshots/app-settings.png" width="190" alt="设置" /> |
+| <img src="docs/screenshots/app-off.png" width="190" alt="Off state" /> | <img src="docs/screenshots/app-on.png" width="190" alt="On state" /> | <img src="docs/screenshots/app-qr.png" width="190" alt="QR code" /> | <img src="docs/screenshots/app-settings.png" width="190" alt="Settings" /> |
 
-| 网页端 · 手机 | 网页端 · 桌面 |
+| Web · Mobile | Web · Desktop |
 | :---: | :---: |
-| <img src="docs/screenshots/web-mobile.png" width="190" alt="网页端手机" /> | <img src="docs/screenshots/web-desktop.png" width="560" alt="网页端桌面" /> |
+| <img src="docs/screenshots/web-mobile.png" width="190" alt="Web UI on mobile" /> | <img src="docs/screenshots/web-desktop.png" width="560" alt="Web UI on desktop" /> |
 
-## 为什么做这个
+## Why PinkShare?
 
-给同事传文件，常见路子都各有代价：网盘要登录、限速、还要审核；微信只适合小文件；U 盘得见面；自己搭服务得先有台服务器。
+Sharing files with coworkers usually means settling for a compromise. Cloud drives want you to sign in, throttle your transfers, and review your files. Chat apps are only good for small files. USB drives need everyone in the same room. Running your own server means you need a server first.
 
-PinkShare 的做法是让手机自己当服务器：同一个 Wi‑Fi 下的人打开浏览器就能拿文件，也能往里放文件，全程不需要任何账号或审核。
+PinkShare skips all of that by turning your phone into the server. Anyone on the same Wi-Fi can open a browser, grab a file, or drop one in — no account, no approval, no middleman.
 
-## 功能
+## Features
 
-**手机端**
+**Android app**
 
-- **一键开关**：开启后前台服务常驻，锁屏后仍可访问。
-- **内网地址**：自动枚举本机所有局域网 IPv4（优先 Wi‑Fi），端口被占用时自动顺延；支持一键复制、二维码、系统分享。
-- **添加文件**：系统文件选择器多选，或在其它 App 里「分享 → PinkShare」；列表持久化，重启后仍在。
-- **设置**：设备名、端口、是否允许访客上传。
+- **One-tap toggle**: Runs as a foreground service once switched on and stays reachable even when the screen is locked.
+- **LAN addresses**: Discovers every local IPv4 address automatically (preferring Wi-Fi) and moves to the next port if one is taken. Copy the address, show a QR code, or share it via the system share sheet.
+- **Add files**: Pick multiple files with the system file picker, or use “Share → PinkShare” from any other app. The file list is persisted across restarts.
+- **Settings**: Device name, port, and whether guests are allowed to upload.
 
-**浏览器端**（零依赖的静态页面，不引用任何外链资源）
+**Web UI** (a dependency-free static page with no external resources)
 
-- 响应式布局，手机和电脑都好用。
-- 拖拽上传（带进度）、分类筛选、搜索。
-- 图片 / 视频 / 音频 / PDF 直接预览，一键复制下载链接。
-- 与手机端实时同步。
+- Responsive layout that works well on phones and desktops alike.
+- Drag-and-drop upload with progress, category filters, and search.
+- Inline preview for images, videos, audio, and PDFs, plus one-tap copy of download links.
+- Stays in sync with the phone in real time.
 
-**传输**
+**Transfers**
 
-- **免审核**：文件加入列表后立即可下载，访客上传的文件同样立即可见。
-- 断点续传（HTTP Range）、大文件流式传输、文件名净化、下载计数、访客在线统计。
+- **No approval step**: Files become downloadable the moment they're added, and guest uploads show up just as quickly.
+- Resumable downloads (HTTP Range), streaming transfers for large files, filename sanitization, download counts, and live guest counts.
 
-## 快速开始
+## Quick Start
 
-### 用起来
+### Just use it
 
-1. 手机和对方连同一个 Wi‑Fi（或者开手机热点，让对方连上来）。
-2. 打开 PinkShare，点开关。
-3. 把首页显示的地址或二维码发给对方，对方用浏览器打开即可。
+1. Put your phone and the other device on the same Wi-Fi (or turn on your phone's hotspot and have them join it).
+2. Open PinkShare and flip the switch.
+3. Send the address or QR code from the home screen to whoever needs it — they just open it in a browser.
 
-### 从源码构建
+### Build from source
 
-需要 JDK 17 与 Android SDK（compileSdk 35），仓库自带 Gradle Wrapper。
+You'll need JDK 17 and the Android SDK (compileSdk 35). The Gradle Wrapper is included.
 
 ```bash
 git clone https://github.com/3xian/pink-share.git
 cd pink-share
 
-./gradlew :app:assembleDebug     # 产物：app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:installDebug      # 装到已连接的手机
-./gradlew test                   # 服务端单元测试
+./gradlew :app:assembleDebug     # Output: app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:installDebug      # Install to a connected phone
+./gradlew test                   # Server unit tests
 ./gradlew :app:lintDebug         # Android Lint
 ```
 
-> release 构建的签名从仓库根目录的 `keystore.properties` 读取（该文件已被 `.gitignore` 忽略，密钥文件本身请放在仓库外）：
+> Release builds read their signing config from `keystore.properties` in the repo root (already ignored by `.gitignore`; keep the keystore itself outside the repo):
 >
 > ```properties
 > storeFile=/path/to/pinkshare-release.jks
-> storePassword=你的密码
+> storePassword=your-password
 > keyAlias=pinkshare
-> keyPassword=你的密码
+> keyPassword=your-password
 > ```
 >
-> 没有这个文件时 `assembleRelease` 照样能构建，只是产物是未签名的 `app-release-unsigned.apk`。
+> Without this file, `assembleRelease` still works — it just produces an unsigned `app-release-unsigned.apk`.
 
-## 实现要点
+## Implementation Notes
 
-- **HTTP 服务是自己写的**：`server/` 下是纯 Kotlin 实现，不依赖任何第三方 HTTP 库，也没有 Android 依赖，所以能直接在 JVM 上跑单元测试。路由只有五个：首页、静态资源、状态、上传、下载。
-- **上传是流式的**：multipart 用 KMP 匹配边读边写磁盘，不会把整个请求体读进内存。
-- **前端不打包**：`assets/web/` 就是三个文件（HTML / CSS / JS），内网断网也能正常显示。
-- **界面**：Jetpack Compose + Material 3，黑白单色配色。动效细节包括开关的弹性拇指、开启时的扩散环与粒子、轨道流光、卡片错峰入场、复制地址后的反色反馈。
+- **Hand-rolled HTTP server**: `server/` is pure Kotlin with no third-party HTTP library and no Android dependencies, so it can be unit-tested straight on the JVM. There are only five routes: home, static assets, status, upload, and download.
+- **Streaming uploads**: Multipart bodies are parsed with KMP while writing to disk chunk by chunk, so the whole request body never sits in memory.
+- **No frontend build step**: `assets/web/` is just three files (HTML / CSS / JS), so the UI works even on an offline LAN.
+- **UI**: Jetpack Compose + Material 3 in a monochrome black-and-white palette. Motion details include a springy switch thumb, expanding rings and particles when switched on, a shimmering track, staggered card entrances, and inverted-color feedback after copying an address.
 
-## 项目结构
+## Project Structure
 
 ```
 app/src/main/kotlin/com/pinkshare/
-├── server/     纯 Kotlin HTTP 服务（无 Android 依赖，可 JVM 单测）
-├── core/       文件仓库与接口抽象
-├── model/      SharedFile 数据模型
-├── data/       ShareController（状态与生命周期）、Android 适配层、设置与持久化
-├── net/        局域网地址枚举
-├── service/    前台服务（通知 + WakeLock）
-├── ui/         Compose 界面与动效组件
-└── util/       格式化、MIME 推断
-app/src/main/assets/web/   浏览器端页面（index.html / style.css / app.js）
-app/src/test/kotlin/       HTTP 服务单元测试
-docs/                      图标与截图
+├── server/     Pure Kotlin HTTP server (no Android deps, JVM-testable)
+├── core/       File repository and interface abstractions
+├── model/      SharedFile data model
+├── data/       ShareController (state & lifecycle), Android adapters, settings and persistence
+├── net/        LAN address discovery
+├── service/    Foreground service (notification + WakeLock)
+├── ui/         Compose screens and motion components
+└── util/       Formatting and MIME detection
+app/src/main/assets/web/   Web UI (index.html / style.css / app.js)
+app/src/test/kotlin/       HTTP server unit tests
+docs/                      Icon and screenshots
 ```
 
-## 注意事项
+## Things to Know
 
-- 所有设备必须在同一局域网，且路由器没有开启「AP 隔离 / 客户端隔离」，否则互相访问不到。
-- 部分公共 Wi‑Fi 与酒店网络会阻止设备互访，可以改用手机热点。
-- 分享期间 App 会保持前台服务与唤醒锁，关闭开关即停止服务。
-- 关闭「允许访客上传」后，网页端只能浏览和下载。
-- 因为不设审核，任何能访问该地址的人都能上传文件并占满存储空间，只建议在可信网络里使用。
+- All devices must be on the same LAN, and your router must not have AP isolation / client isolation enabled — otherwise they won't be able to reach each other.
+- Some public Wi-Fi and hotel networks block device-to-device traffic. Use your phone's hotspot instead.
+- While sharing is active, the app keeps a foreground service and a wake lock running. Turn the switch off to stop the server.
+- With “Allow guest uploads” turned off, visitors can only browse and download.
+- Because there's no approval step, anyone who can reach the address can upload files and fill up your storage. Only use it on networks you trust.
 
-## 贡献
+## Contributing
 
-欢迎提 Issue 和 PR，细节见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+Issues and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
-## 协议
+## License
 
 [MIT](LICENSE)
